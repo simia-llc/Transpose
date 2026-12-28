@@ -1,0 +1,467 @@
+{
+  "_comment": "SelfTest's built-in health check (epicor/functions/self-test.cs): a few conversions in each direction against a small made-up catalog, with their exact expected outputs. The build embeds it after a version case, and adds demoEpicor: demo with the Epicor nullability convention (what Fetch's LINQ uses). Placeholder company, user and plant.",
+  "catalogs": {
+    "demo": {
+      "database": "Kinetic",
+      "optionHintSetting": "QueryHint",
+      "context": {
+        "company": "EPIC06",
+        "user": "manager",
+        "plant": "PLANT1"
+      },
+      "tables": [
+        {
+          "schema": "Erp",
+          "table": "Part",
+          "keys": [
+            [
+              "Company",
+              "PartNum"
+            ],
+            [
+              "SysRowID"
+            ]
+          ],
+          "columns": [
+            [
+              "Company",
+              "nvarchar(8)"
+            ],
+            [
+              "PartNum",
+              "nvarchar(50)"
+            ],
+            [
+              "PartDescription",
+              "nvarchar(100)"
+            ],
+            [
+              "UnitPrice",
+              "decimal(17,5)"
+            ],
+            [
+              "InActive",
+              "bit"
+            ],
+            [
+              "SysRevID",
+              "timestamp"
+            ],
+            [
+              "SysRowID",
+              "uniqueidentifier"
+            ]
+          ],
+          "entity": {
+            "dbSet": "Part"
+          }
+        },
+        {
+          "schema": "Erp",
+          "table": "Customer",
+          "keys": [
+            [
+              "Company",
+              "CustNum"
+            ],
+            [
+              "SysRowID"
+            ]
+          ],
+          "columns": [
+            [
+              "Company",
+              "nvarchar(8)"
+            ],
+            [
+              "CustNum",
+              "int"
+            ],
+            [
+              "CustID",
+              "nvarchar(10)"
+            ],
+            [
+              "Name",
+              "nvarchar(50)"
+            ],
+            [
+              "SysRevID",
+              "timestamp"
+            ],
+            [
+              "SysRowID",
+              "uniqueidentifier"
+            ]
+          ],
+          "entity": {
+            "dbSet": "Customer"
+          }
+        },
+        {
+          "schema": "Erp",
+          "table": "OrderHed",
+          "keys": [
+            [
+              "Company",
+              "OrderNum"
+            ],
+            [
+              "SysRowID"
+            ]
+          ],
+          "columns": [
+            [
+              "Company",
+              "nvarchar(8)"
+            ],
+            [
+              "OrderNum",
+              "int"
+            ],
+            [
+              "CustNum",
+              "int"
+            ],
+            [
+              "OrderDate",
+              "date"
+            ],
+            [
+              "SysRevID",
+              "timestamp"
+            ],
+            [
+              "SysRowID",
+              "uniqueidentifier"
+            ]
+          ],
+          "entity": {
+            "dbSet": "OrderHed"
+          }
+        },
+        {
+          "schema": "Erp",
+          "table": "OrderDtl",
+          "keys": [
+            [
+              "Company",
+              "OrderNum",
+              "OrderLine"
+            ],
+            [
+              "SysRowID"
+            ]
+          ],
+          "columns": [
+            [
+              "Company",
+              "nvarchar(8)"
+            ],
+            [
+              "OrderNum",
+              "int"
+            ],
+            [
+              "OrderLine",
+              "int"
+            ],
+            [
+              "PartNum",
+              "nvarchar(50)"
+            ],
+            [
+              "OrderQty",
+              "decimal(22,8)"
+            ],
+            [
+              "SysRevID",
+              "timestamp"
+            ],
+            [
+              "SysRowID",
+              "uniqueidentifier"
+            ]
+          ],
+          "entity": {
+            "dbSet": "OrderDtl"
+          }
+        }
+      ]
+    }
+  },
+  "cases": [
+    {
+      "name": "convert sql->sql",
+      "catalog": "demo",
+      "request": {
+        "op": "convert",
+        "from": "sql",
+        "to": "sql",
+        "input": "SELECT p.PartNum, p.PartDescription FROM Erp.Part p WHERE p.InActive = 0 ORDER BY p.PartNum"
+      },
+      "expect": "SELECT p.PartNum, p.PartDescription FROM Erp.Part AS p WHERE p.InActive = 0 ORDER BY p.PartNum"
+    },
+    {
+      "name": "convert sql->linq",
+      "catalog": "demoEpicor",
+      "request": {
+        "op": "convert",
+        "from": "sql",
+        "to": "linq",
+        "input": "SELECT p.PartNum, p.UnitPrice FROM Erp.Part p WHERE p.UnitPrice > 10 AND p.InActive = 0"
+      },
+      "expect": {
+        "code": "(from p in Db.Part where ((p.UnitPrice > 10m) && !p.InActive) select new { PartNum = p.PartNum, UnitPrice = p.UnitPrice })",
+        "parameters": [],
+        "columns": [
+          {
+            "name": "PartNum",
+            "type": "string",
+            "nullable": false
+          },
+          {
+            "name": "UnitPrice",
+            "type": "decimal",
+            "nullable": false
+          }
+        ],
+        "notes": []
+      }
+    },
+    {
+      "name": "convert linq->sql",
+      "catalog": "demoEpicor",
+      "request": {
+        "op": "convert",
+        "from": "linq",
+        "to": "sql",
+        "input": "from p in Db.Part where p.UnitPrice > 10 orderby p.PartNum select new { p.PartNum, p.UnitPrice }"
+      },
+      "expect": "SELECT p.PartNum, p.UnitPrice FROM Erp.Part AS p WHERE p.UnitPrice > 10 ORDER BY p.PartNum"
+    },
+    {
+      "name": "convert sql->baq",
+      "catalog": "demo",
+      "request": {
+        "op": "convert",
+        "from": "sql",
+        "to": "baq",
+        "input": "SELECT h.OrderNum, c.Name, SUM(d.OrderQty) AS Qty FROM Erp.OrderHed h INNER JOIN Erp.Customer c ON c.Company = h.Company AND c.CustNum = h.CustNum INNER JOIN Erp.OrderDtl d ON d.Company = h.Company AND d.OrderNum = h.OrderNum GROUP BY h.OrderNum, c.Name"
+      },
+      "expect": {
+        "displayPhrase": "SELECT h.OrderNum, c.Name, SUM(d.OrderQty) AS Qty FROM Erp.OrderHed h INNER JOIN Erp.Customer c ON c.Company = h.Company AND c.CustNum = h.CustNum INNER JOIN Erp.OrderDtl d ON d.Company = h.Company AND d.OrderNum = h.OrderNum GROUP BY h.OrderNum, c.Name",
+        "subqueries": [
+          {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "seq": 1,
+            "name": "Main",
+            "type": "TopLevel",
+            "leftP": "",
+            "rightP": "",
+            "clause": "All",
+            "top": 0,
+            "topPercent": false,
+            "topTies": false,
+            "offset": "",
+            "fetch": "",
+            "tables": [
+              {
+                "tableId": "h",
+                "seq": 1,
+                "schema": "Erp",
+                "table": "OrderHed",
+                "type": "DB",
+                "sq": "",
+                "options": ""
+              },
+              {
+                "tableId": "c",
+                "seq": 2,
+                "schema": "Erp",
+                "table": "Customer",
+                "type": "DB",
+                "sq": "",
+                "options": ""
+              },
+              {
+                "tableId": "d",
+                "seq": 3,
+                "schema": "Erp",
+                "table": "OrderDtl",
+                "type": "DB",
+                "sq": "",
+                "options": ""
+              }
+            ],
+            "relations": [
+              {
+                "parent": "h",
+                "child": "c",
+                "joinType": "Inner",
+                "fields": [
+                  {
+                    "seq": 1,
+                    "parentField": "Company",
+                    "parentIsExpr": false,
+                    "childField": "Company",
+                    "childIsExpr": false,
+                    "compOp": "=",
+                    "andOr": "",
+                    "neg": false,
+                    "leftP": "",
+                    "rightP": ""
+                  },
+                  {
+                    "seq": 2,
+                    "parentField": "CustNum",
+                    "parentIsExpr": false,
+                    "childField": "CustNum",
+                    "childIsExpr": false,
+                    "compOp": "=",
+                    "andOr": "AND",
+                    "neg": false,
+                    "leftP": "",
+                    "rightP": ""
+                  }
+                ]
+              },
+              {
+                "parent": "h",
+                "child": "d",
+                "joinType": "Inner",
+                "fields": [
+                  {
+                    "seq": 1,
+                    "parentField": "Company",
+                    "parentIsExpr": false,
+                    "childField": "Company",
+                    "childIsExpr": false,
+                    "compOp": "=",
+                    "andOr": "",
+                    "neg": false,
+                    "leftP": "",
+                    "rightP": ""
+                  },
+                  {
+                    "seq": 2,
+                    "parentField": "OrderNum",
+                    "parentIsExpr": false,
+                    "childField": "OrderNum",
+                    "childIsExpr": false,
+                    "compOp": "=",
+                    "andOr": "AND",
+                    "neg": false,
+                    "leftP": "",
+                    "rightP": ""
+                  }
+                ]
+              }
+            ],
+            "fields": [
+              {
+                "seq": 1,
+                "tableId": "h",
+                "fieldName": "OrderNum",
+                "alias": "OrderNum",
+                "calculated": false,
+                "formula": "",
+                "dataType": "int",
+                "format": "->>,>>>,>>9",
+                "label": "OrderNum",
+                "description": "",
+                "schema": "Erp",
+                "table": "OrderHed",
+                "dbField": "OrderNum",
+                "groupBy": true,
+                "likeTable": "",
+                "likeField": ""
+              },
+              {
+                "seq": 2,
+                "tableId": "c",
+                "fieldName": "Name",
+                "alias": "Name",
+                "calculated": false,
+                "formula": "",
+                "dataType": "nvarchar",
+                "format": "x(50)",
+                "label": "Name",
+                "description": "",
+                "schema": "Erp",
+                "table": "Customer",
+                "dbField": "Name",
+                "groupBy": true,
+                "likeTable": "",
+                "likeField": ""
+              },
+              {
+                "seq": 3,
+                "tableId": "Calculated",
+                "fieldName": "Qty",
+                "alias": "Qty",
+                "calculated": true,
+                "formula": "SUM(d.OrderQty)",
+                "dataType": "decimal",
+                "format": "->>>,>>>,>>9.99999999",
+                "label": "Qty",
+                "description": "",
+                "schema": "",
+                "table": "",
+                "dbField": "",
+                "groupBy": false,
+                "likeTable": "",
+                "likeField": ""
+              }
+            ],
+            "criteria": [],
+            "groupBy": [],
+            "sortBy": []
+          }
+        ],
+        "valueSets": [],
+        "parameters": [],
+        "executeSettings": [],
+        "repairs": []
+      }
+    },
+    {
+      "name": "refuse an unknown column",
+      "catalog": "demo",
+      "request": {
+        "op": "convert",
+        "from": "sql",
+        "to": "sql",
+        "input": "SELECT p.NoSuchColumn FROM Erp.Part p"
+      },
+      "expect": {
+        "error": "R-UNKNOWNCOLUMN"
+      }
+    },
+    {
+      "name": "refuse a write as a query",
+      "catalog": "demo",
+      "request": {
+        "op": "convert",
+        "from": "sql",
+        "to": "baq",
+        "input": "DELETE FROM Erp.Part"
+      },
+      "expect": {
+        "error": "R-NOTSELECT"
+      }
+    },
+    {
+      "name": "no catalog",
+      "request": {
+        "op": "convert",
+        "from": "sql",
+        "to": "sql",
+        "input": "SELECT p.PartNum FROM Erp.Part p"
+      },
+      "expect": {
+        "error": "R-CATALOG"
+      }
+    }
+  ]
+}

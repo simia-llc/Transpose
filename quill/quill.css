@@ -1,0 +1,73 @@
+/* Quill (quill/quill.css): token colors and the editor's layout. A host themes it with CSS variables, light and dark:
+   token colors  --tk-keyword --tk-function --tk-string --tk-number --tk-comment --tk-quoted --tk-parameter --tk-type
+                  --tk-constant --tk-subquery --tk-alias --tk-field
+   editor         --quill-bg --quill-text --quill-gutter-bg --quill-gutter-text --quill-line --quill-error --quill-select
+                  --quill-popup-bg --quill-popup-line --quill-hover --quill-active --quill-faint --quill-shadow
+                  --quill-mono --quill-sans --quill-font-size --quill-line-height
+   Every variable has a plain default, so the editor works unthemed. The frame around the editor (its height, border) is
+   the host's. Code, marks, textarea and measure share one box and one font, so the glyphs line up exactly; ligatures are
+   off everywhere for the same reason. */
+.tk-keyword { color: var(--tk-keyword, #2b4fd8); font-weight: 600; }
+.tk-function { color: var(--tk-function, #0f766e); }
+.tk-string { color: var(--tk-string, #b45309); }
+.tk-number { color: var(--tk-number, #c2410c); }
+.tk-comment { color: var(--tk-comment, #8a97a5); font-style: italic; }
+.tk-quoted { color: var(--tk-quoted, #0e7490); }
+.tk-parameter { color: var(--tk-parameter, #8b3fd6); }
+.tk-type { color: var(--tk-type, #0e7490); }
+.tk-constant { color: var(--tk-constant, #8b3fd6); }
+.tk-subquery { color: var(--tk-subquery, #0f766e); font-weight: 600; }
+.tk-alias { color: var(--tk-alias, #0e7490); }
+.tk-field { color: var(--tk-field, inherit); }
+
+.editor { display: flex; position: relative; min-width: 0; min-height: 0; background: var(--quill-bg, #fff);
+  font: var(--quill-font-size, 13px)/var(--quill-line-height, 20px) var(--quill-mono, Consolas, 'SF Mono', Menlo, monospace); }
+.editor .ed-gutter { width: 48px; flex: none; overflow: hidden; background: var(--quill-gutter-bg, #f6f8fa); border-right: 1px solid var(--quill-line, #d8dee4);
+  color: var(--quill-gutter-text, #8a97a5); text-align: right; user-select: none; }
+.editor .ed-gutter > div { padding: 10px 10px 10px 0; white-space: pre; font: inherit; }
+.editor .ed-area { position: relative; flex: 1; min-width: 0; overflow: hidden; }
+
+.editor .ed-code, .editor .ed-marks, .editor .ed-input, .editor .ed-measure {
+  margin: 0; padding: 10px 14px; border: 0; border-radius: 0; font: inherit; letter-spacing: 0; white-space: pre; tab-size: 4; -moz-tab-size: 4;
+  font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0;
+}
+.editor .ed-code, .editor .ed-marks, .editor .ed-input { position: absolute; inset: 0; }
+.editor .ed-code, .editor .ed-marks { pointer-events: none; overflow: visible; width: max-content; min-width: 100%; }
+.editor .ed-code { color: var(--quill-text, #1f2933); }
+.editor .ed-marks { color: transparent; }
+.editor .ed-marks mark {
+  color: transparent; background: color-mix(in srgb, var(--quill-error, #c81e1e) 16%, transparent); border-radius: 2px;
+  text-decoration: underline wavy var(--quill-error, #c81e1e); text-decoration-skip-ink: none; text-underline-offset: 3px;
+}
+.editor .ed-input {
+  width: 100%; height: 100%; background: transparent; color: transparent; caret-color: var(--quill-text, #1f2933);
+  resize: none; outline: none; overflow: auto; box-shadow: none;
+}
+.editor .ed-input:focus, .editor .ed-input:focus-visible { outline: none; }
+.editor .ed-input::selection { background: var(--quill-select, rgba(15, 118, 110, .28)); color: transparent; }
+.editor .ed-measure { position: absolute; left: 0; top: 0; padding: 0; visibility: hidden; pointer-events: none; }
+.editor.is-readonly .ed-code { opacity: .7; }
+
+/* Autocomplete popup: on <body>, fixed. */
+.ed-complete {
+  position: fixed; z-index: 45; margin: 0; padding: 4px; list-style: none; min-width: 260px; max-width: 460px; max-height: 240px; overflow: auto;
+  background: var(--quill-popup-bg, #fff); color: var(--quill-text, #1f2933); border: 1px solid var(--quill-popup-line, #d8dee4); border-radius: 8px;
+  box-shadow: var(--quill-shadow, 0 6px 24px rgba(0, 0, 0, .14)); font: 12.5px/1.4 var(--quill-sans, system-ui, sans-serif);
+}
+.ed-complete li { display: flex; align-items: center; gap: 8px; padding: 4px 8px; border-radius: 5px; cursor: pointer; white-space: nowrap; }
+.ed-complete li:hover { background: var(--quill-hover, #eef3f6); }
+.ed-complete li[aria-selected=true] { background: var(--quill-active, #dff0ec); }
+.ed-complete li span { min-width: 0; overflow: hidden; text-overflow: ellipsis; font: 12px/1.4 var(--quill-mono, Consolas, 'SF Mono', Menlo, monospace); }
+.ed-complete li small { min-width: 0; margin-left: auto; padding-left: 10px; overflow: hidden; text-overflow: ellipsis; color: var(--quill-faint, #8a97a5); font-size: 11px; }
+/* Kind tiles: a letter on the kind's color, in the popup's background color. */
+.ed-complete i {
+  width: 18px; height: 18px; flex: none; display: grid; place-items: center; border-radius: 4px;
+  font: normal 700 10px/1 var(--quill-sans, system-ui, sans-serif); color: var(--quill-popup-bg, #fff); background: var(--quill-faint, #8a97a5);
+}
+.ed-complete .k-column { background: var(--tk-quoted, #0e7490); }
+.ed-complete .k-table { background: var(--tk-function, #0f766e); }
+.ed-complete .k-keyword { background: var(--tk-keyword, #2b4fd8); }
+.ed-complete .k-function, .ed-complete .k-method { background: var(--tk-string, #b45309); }
+.ed-complete .k-variable { background: var(--tk-parameter, #8b3fd6); }
+.ed-complete .k-property { background: var(--tk-type, #0e7490); }
+.ed-complete .k-static { background: var(--tk-number, #c2410c); }

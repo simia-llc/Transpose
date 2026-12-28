@@ -1,0 +1,12 @@
+.local/
+/.workspace
+node_modules/
+dist/
+dist-*/
+targets.local.json
+tools/*/*.g.cs
+tools/*/bin/
+tools/*/obj/
+tools/*/out/
+tools/*/*/bin/
+tools/*/*/obj/

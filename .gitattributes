@@ -1,0 +1,7 @@
+# Text files are checked out with LF line endings on every machine, whatever core.autocrlf says, so a build gives the
+# same bytes everywhere. scripts/build.mjs makes the library's CRLF itself.
+* text=auto eol=lf
+*.dll binary
+*.efxj binary
+*.png binary
+*.baq binary

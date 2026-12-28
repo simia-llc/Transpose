@@ -1,0 +1,103 @@
+{
+  "_comment": "SelfTest's health check for a library built for an Epicor version on Entity Framework 6: the catalogs of epicor/health-check.json with \"ef\": \"ef6\", the cases there with these replacing the ones of the same name (their expected LINQ is EF6's), and these added. Each expected output is checked by hand.",
+  "replace": [
+    {
+      "name": "convert sql->linq",
+      "catalog": "demoEpicor",
+      "request": {
+        "op": "convert",
+        "from": "sql",
+        "to": "linq",
+        "input": "SELECT p.PartNum, p.UnitPrice FROM Erp.Part p WHERE p.UnitPrice > 10 AND p.InActive = 0"
+      },
+      "expect": {
+        "code": "(from p in Db.Part where ((p.UnitPrice > 10m) && !p.InActive) select new { PartNum = p.PartNum, UnitPrice = p.UnitPrice })",
+        "parameters": [],
+        "columns": [
+          {
+            "name": "PartNum",
+            "type": "string",
+            "nullable": false
+          },
+          {
+            "name": "UnitPrice",
+            "type": "decimal",
+            "nullable": false
+          }
+        ],
+        "notes": [],
+        "ef": "ef6",
+        "prelude": ""
+      }
+    }
+  ],
+  "add": [
+    {
+      "name": "convert sql->linq (EF6 forms)",
+      "catalog": "demoEpicor",
+      "request": {
+        "op": "convert",
+        "from": "sql",
+        "to": "linq",
+        "input": "SELECT h.OrderNum, DATEDIFF(day, h.OrderDate, GETDATE()) AS Age FROM Erp.OrderHed h INNER JOIN Erp.Customer c ON c.Company = h.Company AND c.CustNum = h.CustNum WHERE c.Name LIKE 'A_C%' AND h.OrderDate >= '2026-01-15'"
+      },
+      "expect": {
+        "code": "(from h in Db.OrderHed from c in Db.Customer.Where(c => ((c.Company == h.Company) && (c.CustNum == h.CustNum))) where ((System.Data.Entity.DbFunctions.Like(c.Name, \"A_C%\")) && (h.OrderDate >= tpV1)) select new { OrderNum = h.OrderNum, Age = System.Data.Entity.DbFunctions.DiffDays(h.OrderDate, DateTime.Now) })",
+        "parameters": [],
+        "columns": [
+          {
+            "name": "OrderNum",
+            "type": "int",
+            "nullable": false
+          },
+          {
+            "name": "Age",
+            "type": "int",
+            "nullable": true
+          }
+        ],
+        "notes": [],
+        "ef": "ef6",
+        "prelude": "var tpV1 = new DateTime(2026, 1, 15);"
+      }
+    },
+    {
+      "name": "convert an EF6 write (its rows and values)",
+      "catalog": "demoEpicor",
+      "request": {
+        "op": "convert",
+        "from": "sql",
+        "to": "linq",
+        "input": "UPDATE Erp.Part SET PartDescription = 'x' WHERE PartNum = 'A'"
+      },
+      "expect": {
+        "code": "(from Part in Db.Part where (Part.PartNum == \"A\") select Part)",
+        "parameters": [],
+        "columns": [
+          {
+            "name": "PartDescription",
+            "type": "string",
+            "nullable": false
+          }
+        ],
+        "notes": [],
+        "ef": "ef6",
+        "prelude": "",
+        "write": {
+          "kind": "update",
+          "set": [
+            {
+              "column": "PartDescription",
+              "property": "PartDescription",
+              "value": "\"x\""
+            }
+          ],
+          "rows": "(from Part in Db.Part where (Part.PartNum == \"A\") select Part)",
+          "alias": "Part",
+          "entity": "Part",
+          "unfiltered": false
+        }
+      }
+    }
+  ]
+}

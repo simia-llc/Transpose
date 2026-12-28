@@ -1,0 +1,34 @@
+{
+  "name": "transpose",
+  "version": "1.0.0",
+  "private": true,
+  "author": "Simia LLC",
+  "license": "Apache-2.0",
+  "description": "Converts queries from one form to another (SQL, LINQ and Epicor BAQs, in every direction).",
+  "type": "module",
+  "exports": {
+    "./quill/*": "./quill/*",
+    "./ubaq-builder/*": "./ubaq-builder/*"
+  },
+  "files": [
+    ".gitattributes",
+    ".gitignore",
+    "LICENSE",
+    "NOTICE.md",
+    "README.md",
+    "package.json",
+    "docs/CATALOG.md",
+    "docs/FUNCTIONS.md",
+    "docs/MODEL.md",
+    "docs/REFUSALS.md",
+    "docs/SEMANTICS.md",
+    "docs/USING.md",
+    "docs/languages",
+    "docs/model.schema.json",
+    "epicor",
+    "quill",
+    "skills",
+    "src",
+    "ubaq-builder"
+  ]
+}

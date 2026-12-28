@@ -1,0 +1,1672 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/simia-llc/Transpose/docs/model.schema.json",
+  "title": "Transpose query model, version 1 (transpose/query/1)",
+  "description": "See docs/MODEL.md. The core's validate() checks these rules plus the cross-references and limits in MODEL.md section 9.",
+  "type": "object",
+  "required": [
+    "$model",
+    "scope",
+    "query"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$model": {
+      "const": "transpose/query/1"
+    },
+    "scope": {
+      "type": "object",
+      "required": [
+        "company"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "company": {
+          "enum": [
+            "current",
+            "any"
+          ]
+        }
+      }
+    },
+    "parameters": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/parameter"
+      }
+    },
+    "with": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/cteDef"
+      }
+    },
+    "query": {
+      "$ref": "#/$defs/query"
+    },
+    "annotations": {
+      "$ref": "#/$defs/annotations"
+    }
+  },
+  "$defs": {
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "span": {
+      "type": "object",
+      "required": [
+        "line",
+        "col"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "col": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "length": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "annotations": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object"
+      }
+    },
+    "logicalType": {
+      "enum": [
+        "string",
+        "int",
+        "long",
+        "short",
+        "byte",
+        "decimal",
+        "double",
+        "float",
+        "bool",
+        "date",
+        "datetime",
+        "datetimeoffset",
+        "time",
+        "guid",
+        "binary",
+        "null"
+      ]
+    },
+    "typeObject": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "$ref": "#/$defs/logicalType"
+        },
+        "precision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 38
+        },
+        "scale": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 38
+        },
+        "length": {
+          "type": "integer",
+          "minimum": -1
+        },
+        "unicode": {
+          "type": "boolean"
+        },
+        "sqlType": {
+          "type": "string"
+        }
+      }
+    },
+    "parameter": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "type": {
+          "$ref": "#/$defs/logicalType"
+        },
+        "sqlType": {
+          "type": "string"
+        },
+        "value": {},
+        "lifted": {
+          "type": "boolean"
+        },
+        "annotations": {
+          "$ref": "#/$defs/annotations"
+        }
+      }
+    },
+    "cteDef": {
+      "type": "object",
+      "required": [
+        "name",
+        "query"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "columns": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/name"
+          }
+        },
+        "query": {
+          "$ref": "#/$defs/query"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "annotations": {
+          "$ref": "#/$defs/annotations"
+        }
+      }
+    },
+    "query": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/select"
+        },
+        {
+          "$ref": "#/$defs/setop"
+        }
+      ]
+    },
+    "orderItem": {
+      "type": "object",
+      "required": [
+        "expr"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "expr": {
+          "$ref": "#/$defs/expr"
+        },
+        "desc": {
+          "type": "boolean"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        }
+      }
+    },
+    "orderBy": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/orderItem"
+      }
+    },
+    "select": {
+      "type": "object",
+      "required": [
+        "kind",
+        "items"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "select"
+        },
+        "distinct": {
+          "type": "boolean"
+        },
+        "top": {
+          "type": "object",
+          "required": [
+            "count"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "count": {
+              "$ref": "#/$defs/expr"
+            },
+            "percent": {
+              "type": "boolean"
+            },
+            "withTies": {
+              "type": "boolean"
+            }
+          }
+        },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/item"
+          }
+        },
+        "from": {
+          "$ref": "#/$defs/source"
+        },
+        "where": {
+          "$ref": "#/$defs/expr"
+        },
+        "groupBy": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/expr"
+          }
+        },
+        "having": {
+          "$ref": "#/$defs/expr"
+        },
+        "orderBy": {
+          "$ref": "#/$defs/orderBy"
+        },
+        "offset": {
+          "$ref": "#/$defs/expr"
+        },
+        "fetch": {
+          "$ref": "#/$defs/expr"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "annotations": {
+          "$ref": "#/$defs/annotations"
+        }
+      }
+    },
+    "setop": {
+      "type": "object",
+      "required": [
+        "kind",
+        "op",
+        "left",
+        "right"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "setop"
+        },
+        "op": {
+          "enum": [
+            "union",
+            "except",
+            "intersect"
+          ]
+        },
+        "all": {
+          "type": "boolean"
+        },
+        "left": {
+          "$ref": "#/$defs/query"
+        },
+        "right": {
+          "$ref": "#/$defs/query"
+        },
+        "orderBy": {
+          "$ref": "#/$defs/orderBy"
+        },
+        "offset": {
+          "$ref": "#/$defs/expr"
+        },
+        "fetch": {
+          "$ref": "#/$defs/expr"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "annotations": {
+          "$ref": "#/$defs/annotations"
+        }
+      }
+    },
+    "item": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "expr"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "$ref": "#/$defs/name"
+            },
+            "expr": {
+              "$ref": "#/$defs/expr"
+            },
+            "span": {
+              "$ref": "#/$defs/span"
+            },
+            "annotations": {
+              "$ref": "#/$defs/annotations"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "star"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "star": {
+              "const": true
+            },
+            "source": {
+              "$ref": "#/$defs/name"
+            },
+            "span": {
+              "$ref": "#/$defs/span"
+            },
+            "annotations": {
+              "$ref": "#/$defs/annotations"
+            }
+          }
+        }
+      ]
+    },
+    "source": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/table"
+        },
+        {
+          "$ref": "#/$defs/join"
+        },
+        {
+          "$ref": "#/$defs/derived"
+        },
+        {
+          "$ref": "#/$defs/cteRef"
+        }
+      ]
+    },
+    "table": {
+      "type": "object",
+      "required": [
+        "kind",
+        "name"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "table"
+        },
+        "schema": {
+          "$ref": "#/$defs/name"
+        },
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "alias": {
+          "$ref": "#/$defs/name"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "annotations": {
+          "$ref": "#/$defs/annotations"
+        }
+      }
+    },
+    "join": {
+      "type": "object",
+      "required": [
+        "kind",
+        "type",
+        "left",
+        "right"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "join"
+        },
+        "type": {
+          "enum": [
+            "inner",
+            "left",
+            "right",
+            "full",
+            "cross"
+          ]
+        },
+        "left": {
+          "$ref": "#/$defs/source"
+        },
+        "right": {
+          "$ref": "#/$defs/source"
+        },
+        "on": {
+          "$ref": "#/$defs/expr"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "annotations": {
+          "$ref": "#/$defs/annotations"
+        }
+      }
+    },
+    "derived": {
+      "type": "object",
+      "required": [
+        "kind",
+        "query",
+        "alias"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "derived"
+        },
+        "query": {
+          "$ref": "#/$defs/query"
+        },
+        "alias": {
+          "$ref": "#/$defs/name"
+        },
+        "columns": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/name"
+          }
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "annotations": {
+          "$ref": "#/$defs/annotations"
+        }
+      }
+    },
+    "cteRef": {
+      "type": "object",
+      "required": [
+        "kind",
+        "name"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "cte"
+        },
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "alias": {
+          "$ref": "#/$defs/name"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "annotations": {
+          "$ref": "#/$defs/annotations"
+        }
+      }
+    },
+    "exprs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/expr"
+      }
+    },
+    "expr": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/e.column"
+        },
+        {
+          "$ref": "#/$defs/e.literal"
+        },
+        {
+          "$ref": "#/$defs/e.param"
+        },
+        {
+          "$ref": "#/$defs/e.context"
+        },
+        {
+          "$ref": "#/$defs/e.unary"
+        },
+        {
+          "$ref": "#/$defs/e.binary"
+        },
+        {
+          "$ref": "#/$defs/e.compare"
+        },
+        {
+          "$ref": "#/$defs/e.and"
+        },
+        {
+          "$ref": "#/$defs/e.or"
+        },
+        {
+          "$ref": "#/$defs/e.not"
+        },
+        {
+          "$ref": "#/$defs/e.isNull"
+        },
+        {
+          "$ref": "#/$defs/e.like"
+        },
+        {
+          "$ref": "#/$defs/e.in"
+        },
+        {
+          "$ref": "#/$defs/e.exists"
+        },
+        {
+          "$ref": "#/$defs/e.between"
+        },
+        {
+          "$ref": "#/$defs/e.case"
+        },
+        {
+          "$ref": "#/$defs/e.cast"
+        },
+        {
+          "$ref": "#/$defs/e.call"
+        },
+        {
+          "$ref": "#/$defs/e.keyword"
+        },
+        {
+          "$ref": "#/$defs/e.aggregate"
+        },
+        {
+          "$ref": "#/$defs/e.window"
+        },
+        {
+          "$ref": "#/$defs/e.quantified"
+        },
+        {
+          "$ref": "#/$defs/e.subquery"
+        },
+        {
+          "$ref": "#/$defs/e.sqlText"
+        }
+      ]
+    },
+    "e.column": {
+      "type": "object",
+      "required": [
+        "kind",
+        "name"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "column"
+        },
+        "source": {
+          "$ref": "#/$defs/name"
+        },
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "type": {
+          "$ref": "#/$defs/logicalType"
+        },
+        "sqlType": {
+          "type": "string"
+        },
+        "nullable": {
+          "type": "boolean"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "annotations": {
+          "$ref": "#/$defs/annotations"
+        }
+      }
+    },
+    "e.literal": {
+      "type": "object",
+      "required": [
+        "kind",
+        "type"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "literal"
+        },
+        "value": {
+          "type": [
+            "string",
+            "boolean"
+          ]
+        },
+        "unicode": {
+          "type": "boolean"
+        },
+        "type": {
+          "$ref": "#/$defs/logicalType"
+        },
+        "sqlType": {
+          "type": "string"
+        },
+        "nullable": {
+          "type": "boolean"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "annotations": {
+          "$ref": "#/$defs/annotations"
+        }
+      }
+    },
+    "e.param": {
+      "type": "object",
+      "required": [
+        "kind",
+        "name"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "param"
+        },
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "type": {
+          "$ref": "#/$defs/logicalType"
+        },
+        "sqlType": {
+          "type": "string"
+        },
+        "nullable": {
+          "type": "boolean"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "annotations": {
+          "$ref": "#/$defs/annotations"
+        }
+      }
+    },
+    "e.context": {
+      "type": "object",
+      "required": [
+        "kind",
+        "name"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "context"
+        },
+        "name": {
+          "enum": [
+            "company",
+            "user",
+            "plant",
+            "today",
+            "now",
+            "baq"
+          ]
+        },
+        "type": {
+          "$ref": "#/$defs/logicalType"
+        },
+        "sqlType": {
+          "type": "string"
+        },
+        "nullable": {
+          "type": "boolean"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "annotations": {
+          "$ref": "#/$defs/annotations"
+        },
+        "constant": {
+          "$ref": "#/$defs/name"
+        }
+      }
+    },
+    "e.unary": {
+      "type": "object",
+      "required": [
+        "kind",
+        "op",
+        "operand"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "unary"
+        },
+        "op": {
+          "enum": [
+            "neg",
+            "plus",
+            "bitnot"
+          ]
+        },
+        "operand": {
+          "$ref": "#/$defs/expr"
+        },
+        "type": {
+          "$ref": "#/$defs/logicalType"
+        },
+        "sqlType": {
+          "type": "string"
+        },
+        "nullable": {
+          "type": "boolean"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "annotations": {
+          "$ref": "#/$defs/annotations"
+        }
+      }
+    },
+    "e.binary": {
+      "type": "object",
+      "required": [
+        "kind",
+        "op",
+        "left",
+        "right"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "binary"
+        },
+        "op": {
+          "enum": [
+            "add",
+            "sub",
+            "mul",
+            "div",
+            "mod",
+            "bitand",
+            "bitor",
+            "bitxor"
+          ]
+        },
+        "left": {
+          "$ref": "#/$defs/expr"
+        },
+        "right": {
+          "$ref": "#/$defs/expr"
+        },
+        "type": {
+          "$ref": "#/$defs/logicalType"
+        },
+        "sqlType": {
+          "type": "string"
+        },
+        "nullable": {
+          "type": "boolean"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "annotations": {
+          "$ref": "#/$defs/annotations"
+        }
+      }
+    },
+    "e.compare": {
+      "type": "object",
+      "required": [
+        "kind",
+        "op",
+        "left",
+        "right"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "compare"
+        },
+        "op": {
+          "enum": [
+            "eq",
+            "ne",
+            "lt",
+            "le",
+            "gt",
+            "ge",
+            "isDistinctFrom",
+            "isNotDistinctFrom"
+          ]
+        },
+        "left": {
+          "$ref": "#/$defs/expr"
+        },
+        "right": {
+          "$ref": "#/$defs/expr"
+        },
+        "type": {
+          "$ref": "#/$defs/logicalType"
+        },
+        "sqlType": {
+          "type": "string"
+        },
+        "nullable": {
+          "type": "boolean"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "annotations": {
+          "$ref": "#/$defs/annotations"
+        }
+      }
+    },
+    "e.and": {
+      "type": "object",
+      "required": [
+        "kind",
+        "args"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "and"
+        },
+        "args": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/expr"
+          }
+        },
+        "type": {
+          "$ref": "#/$defs/logicalType"
+        },
+        "sqlType": {
+          "type": "string"
+        },
+        "nullable": {
+          "type": "boolean"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "annotations": {
+          "$ref": "#/$defs/annotations"
+        }
+      }
+    },
+    "e.or": {
+      "type": "object",
+      "required": [
+        "kind",
+        "args"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "or"
+        },
+        "args": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/expr"
+          }
+        },
+        "type": {
+          "$ref": "#/$defs/logicalType"
+        },
+        "sqlType": {
+          "type": "string"
+        },
+        "nullable": {
+          "type": "boolean"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "annotations": {
+          "$ref": "#/$defs/annotations"
+        }
+      }
+    },
+    "e.not": {
+      "type": "object",
+      "required": [
+        "kind",
+        "operand"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "not"
+        },
+        "operand": {
+          "$ref": "#/$defs/expr"
+        },
+        "type": {
+          "$ref": "#/$defs/logicalType"
+        },
+        "sqlType": {
+          "type": "string"
+        },
+        "nullable": {
+          "type": "boolean"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "annotations": {
+          "$ref": "#/$defs/annotations"
+        }
+      }
+    },
+    "e.isNull": {
+      "type": "object",
+      "required": [
+        "kind",
+        "operand"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "isNull"
+        },
+        "operand": {
+          "$ref": "#/$defs/expr"
+        },
+        "not": {
+          "type": "boolean"
+        },
+        "type": {
+          "$ref": "#/$defs/logicalType"
+        },
+        "sqlType": {
+          "type": "string"
+        },
+        "nullable": {
+          "type": "boolean"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "annotations": {
+          "$ref": "#/$defs/annotations"
+        }
+      }
+    },
+    "e.like": {
+      "type": "object",
+      "required": [
+        "kind",
+        "operand",
+        "pattern"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "like"
+        },
+        "operand": {
+          "$ref": "#/$defs/expr"
+        },
+        "pattern": {
+          "$ref": "#/$defs/expr"
+        },
+        "escape": {
+          "$ref": "#/$defs/expr"
+        },
+        "not": {
+          "type": "boolean"
+        },
+        "type": {
+          "$ref": "#/$defs/logicalType"
+        },
+        "sqlType": {
+          "type": "string"
+        },
+        "nullable": {
+          "type": "boolean"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "annotations": {
+          "$ref": "#/$defs/annotations"
+        }
+      }
+    },
+    "e.in": {
+      "type": "object",
+      "required": [
+        "kind",
+        "operand"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "in"
+        },
+        "operand": {
+          "$ref": "#/$defs/expr"
+        },
+        "list": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/expr"
+          }
+        },
+        "query": {
+          "$ref": "#/$defs/query"
+        },
+        "not": {
+          "type": "boolean"
+        },
+        "type": {
+          "$ref": "#/$defs/logicalType"
+        },
+        "sqlType": {
+          "type": "string"
+        },
+        "nullable": {
+          "type": "boolean"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "annotations": {
+          "$ref": "#/$defs/annotations"
+        }
+      }
+    },
+    "e.exists": {
+      "type": "object",
+      "required": [
+        "kind",
+        "query"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "exists"
+        },
+        "query": {
+          "$ref": "#/$defs/query"
+        },
+        "not": {
+          "type": "boolean"
+        },
+        "type": {
+          "$ref": "#/$defs/logicalType"
+        },
+        "sqlType": {
+          "type": "string"
+        },
+        "nullable": {
+          "type": "boolean"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "annotations": {
+          "$ref": "#/$defs/annotations"
+        }
+      }
+    },
+    "e.between": {
+      "type": "object",
+      "required": [
+        "kind",
+        "operand",
+        "low",
+        "high"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "between"
+        },
+        "operand": {
+          "$ref": "#/$defs/expr"
+        },
+        "low": {
+          "$ref": "#/$defs/expr"
+        },
+        "high": {
+          "$ref": "#/$defs/expr"
+        },
+        "not": {
+          "type": "boolean"
+        },
+        "type": {
+          "$ref": "#/$defs/logicalType"
+        },
+        "sqlType": {
+          "type": "string"
+        },
+        "nullable": {
+          "type": "boolean"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "annotations": {
+          "$ref": "#/$defs/annotations"
+        }
+      }
+    },
+    "e.case": {
+      "type": "object",
+      "required": [
+        "kind",
+        "whens"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "case"
+        },
+        "operand": {
+          "$ref": "#/$defs/expr"
+        },
+        "whens": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "when",
+              "then"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "when": {
+                "$ref": "#/$defs/expr"
+              },
+              "then": {
+                "$ref": "#/$defs/expr"
+              }
+            }
+          }
+        },
+        "else": {
+          "$ref": "#/$defs/expr"
+        },
+        "type": {
+          "$ref": "#/$defs/logicalType"
+        },
+        "sqlType": {
+          "type": "string"
+        },
+        "nullable": {
+          "type": "boolean"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "annotations": {
+          "$ref": "#/$defs/annotations"
+        }
+      }
+    },
+    "e.cast": {
+      "type": "object",
+      "required": [
+        "kind",
+        "operand",
+        "to"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "cast"
+        },
+        "operand": {
+          "$ref": "#/$defs/expr"
+        },
+        "to": {
+          "$ref": "#/$defs/typeObject"
+        },
+        "style": {
+          "$ref": "#/$defs/expr"
+        },
+        "try": {
+          "type": "boolean"
+        },
+        "type": {
+          "$ref": "#/$defs/logicalType"
+        },
+        "sqlType": {
+          "type": "string"
+        },
+        "nullable": {
+          "type": "boolean"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "annotations": {
+          "$ref": "#/$defs/annotations"
+        }
+      }
+    },
+    "e.call": {
+      "type": "object",
+      "required": [
+        "kind",
+        "fn"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "call"
+        },
+        "fn": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9]*$"
+        },
+        "args": {
+          "$ref": "#/$defs/exprs"
+        },
+        "type": {
+          "$ref": "#/$defs/logicalType"
+        },
+        "sqlType": {
+          "type": "string"
+        },
+        "nullable": {
+          "type": "boolean"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "annotations": {
+          "$ref": "#/$defs/annotations"
+        }
+      }
+    },
+    "e.keyword": {
+      "type": "object",
+      "required": [
+        "kind",
+        "value"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "keyword"
+        },
+        "value": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*$"
+        },
+        "type": {
+          "$ref": "#/$defs/logicalType"
+        },
+        "sqlType": {
+          "type": "string"
+        },
+        "nullable": {
+          "type": "boolean"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "annotations": {
+          "$ref": "#/$defs/annotations"
+        }
+      }
+    },
+    "e.aggregate": {
+      "type": "object",
+      "required": [
+        "kind",
+        "fn"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "aggregate"
+        },
+        "fn": {
+          "enum": [
+            "count",
+            "countBig",
+            "sum",
+            "avg",
+            "min",
+            "max",
+            "stdev",
+            "stdevp",
+            "var",
+            "varp",
+            "stringAgg"
+          ]
+        },
+        "arg": {
+          "$ref": "#/$defs/expr"
+        },
+        "distinct": {
+          "type": "boolean"
+        },
+        "separator": {
+          "$ref": "#/$defs/expr"
+        },
+        "orderBy": {
+          "$ref": "#/$defs/orderBy"
+        },
+        "type": {
+          "$ref": "#/$defs/logicalType"
+        },
+        "sqlType": {
+          "type": "string"
+        },
+        "nullable": {
+          "type": "boolean"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "annotations": {
+          "$ref": "#/$defs/annotations"
+        }
+      }
+    },
+    "frameBound": {
+      "oneOf": [
+        {
+          "enum": [
+            "unboundedPreceding",
+            "currentRow",
+            "unboundedFollowing"
+          ]
+        },
+        {
+          "type": "object",
+          "required": [
+            "preceding"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "preceding": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "following"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "following": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      ]
+    },
+    "e.window": {
+      "type": "object",
+      "required": [
+        "kind",
+        "fn"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "window"
+        },
+        "fn": {
+          "enum": [
+            "rowNumber",
+            "rank",
+            "denseRank",
+            "ntile",
+            "lag",
+            "lead",
+            "firstValue",
+            "lastValue",
+            "count",
+            "countBig",
+            "sum",
+            "avg",
+            "min",
+            "max",
+            "stdev",
+            "stdevp",
+            "var",
+            "varp"
+          ]
+        },
+        "args": {
+          "$ref": "#/$defs/exprs"
+        },
+        "distinct": {
+          "type": "boolean"
+        },
+        "partitionBy": {
+          "$ref": "#/$defs/exprs"
+        },
+        "orderBy": {
+          "$ref": "#/$defs/orderBy"
+        },
+        "frame": {
+          "type": "object",
+          "required": [
+            "unit",
+            "start"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "unit": {
+              "enum": [
+                "rows",
+                "range"
+              ]
+            },
+            "start": {
+              "$ref": "#/$defs/frameBound"
+            },
+            "end": {
+              "$ref": "#/$defs/frameBound"
+            }
+          }
+        },
+        "type": {
+          "$ref": "#/$defs/logicalType"
+        },
+        "sqlType": {
+          "type": "string"
+        },
+        "nullable": {
+          "type": "boolean"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "annotations": {
+          "$ref": "#/$defs/annotations"
+        }
+      }
+    },
+    "e.subquery": {
+      "type": "object",
+      "required": [
+        "kind",
+        "query"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "subquery"
+        },
+        "query": {
+          "$ref": "#/$defs/query"
+        },
+        "type": {
+          "$ref": "#/$defs/logicalType"
+        },
+        "sqlType": {
+          "type": "string"
+        },
+        "nullable": {
+          "type": "boolean"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "annotations": {
+          "$ref": "#/$defs/annotations"
+        }
+      }
+    },
+    "e.sqlText": {
+      "type": "object",
+      "required": [
+        "kind",
+        "text"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "sqlText"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "refs": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "required": [
+                  "name"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "source": {
+                    "$ref": "#/$defs/name"
+                  },
+                  "name": {
+                    "$ref": "#/$defs/name"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "required": [
+                  "param"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "param": {
+                    "$ref": "#/$defs/name"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "type": {
+          "$ref": "#/$defs/logicalType"
+        },
+        "sqlType": {
+          "type": "string"
+        },
+        "nullable": {
+          "type": "boolean"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "annotations": {
+          "$ref": "#/$defs/annotations"
+        }
+      }
+    },
+    "e.quantified": {
+      "type": "object",
+      "required": [
+        "kind",
+        "op",
+        "quantifier",
+        "left",
+        "query"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "quantified"
+        },
+        "op": {
+          "enum": [
+            "eq",
+            "ne",
+            "lt",
+            "le",
+            "gt",
+            "ge"
+          ]
+        },
+        "quantifier": {
+          "enum": [
+            "all",
+            "any"
+          ]
+        },
+        "left": {
+          "$ref": "#/$defs/expr"
+        },
+        "query": {
+          "$ref": "#/$defs/query"
+        },
+        "type": {
+          "$ref": "#/$defs/logicalType"
+        },
+        "sqlType": {
+          "type": "string"
+        },
+        "nullable": {
+          "type": "boolean"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "annotations": {
+          "$ref": "#/$defs/annotations"
+        }
+      }
+    }
+  }
+}
